@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       patch_command:
-        description: "Target command, for example patch:fx2-t1d/LoopFollow"
+        description: "Target command: sync:owner/repository or patch:owner/repository"
         required: true
         type: string
 
@@ -24,7 +24,12 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Check out current LoopFollow builder
-        run: git clone --depth 1 https://github.com/T1MFS/LoopFollow.git "$RUNNER_TEMP/LoopFollow"
+        env:
+          PATCH_COMMAND: ${{ inputs.patch_command }}
+        run: |
+          if [[ "$PATCH_COMMAND" =~ ^[[:space:]]*patch: ]]; then
+            git clone --depth 1 https://github.com/T1MFS/LoopFollow.git "$RUNNER_TEMP/LoopFollow"
+          fi
 
       - name: Configure GitHub CLI Git credentials
         env:
